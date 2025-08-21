@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Navbar from "./components/Navbar";
 import Sidebar from "./components/Sidebar";
 import { Route, Routes } from "react-router-dom";
@@ -16,11 +16,30 @@ export const currency = (price) => {
 };
 
 const App = () => {
-  const [token, setToken] = useState(
-    localStorage.getItem("token") ? localStorage.getItem("token") : ""
-  );
+  const [token, setToken] = useState(() => {
+    // Optimize initial token loading
+    try {
+      return localStorage.getItem("adminToken") || localStorage.getItem("token") || "";
+    } catch (error) {
+      console.error("Error loading token from localStorage:", error);
+      return "";
+    }
+  });
+
   useEffect(() => {
-    localStorage.setItem("token", token);
+    // Optimize token storage
+    try {
+      if (token) {
+        localStorage.setItem("adminToken", token);
+        // Keep backward compatibility
+        localStorage.setItem("token", token);
+      } else {
+        localStorage.removeItem("adminToken");
+        localStorage.removeItem("token");
+      }
+    } catch (error) {
+      console.error("Error saving token to localStorage:", error);
+    }
   }, [token]);
 
   return (
